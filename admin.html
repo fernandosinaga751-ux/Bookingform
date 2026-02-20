@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Drive Zone — Admin Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --bg:#0d0d0d;--surface:#161616;--card:#1e1e1e;
+      --accent:#f0c040;--accent2:#e05a00;--text:#f5f5f5;--muted:#888;--border:#2e2e2e;
+      --green:#22c55e;--red:#ef4444;--blue:#3b82f6;--orange:#f97316;
+    }
+    body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh}
+    .hidden{display:none!important}
+
+    /* Topbar */
+    .topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:12px 24px;
+      display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+    .topbar-brand{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:3px;
+      background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;background-clip:text}
+    .topbar-right{display:flex;align-items:center;gap:10px}
+    .admin-tag{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--orange);
+      background:rgba(249,115,22,.1);border:1px solid rgba(249,115,22,.25);border-radius:6px;padding:4px 10px}
+
+    /* Buttons */
+    .btn{border:none;border-radius:10px;cursor:pointer;font-family:'DM Sans',sans-serif;
+      font-size:13px;font-weight:600;padding:9px 18px;transition:all .2s;display:inline-flex;align-items:center;gap:6px}
+    .btn:hover{opacity:.88;transform:translateY(-1px)}
+    .btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#000}
+    .btn-outline{background:transparent;border:1px solid var(--border);color:var(--muted)}
+    .btn-outline:hover{border-color:var(--accent);color:var(--accent);opacity:1}
+    .btn-green{background:var(--green);color:#fff}
+    .btn-red{background:var(--red);color:#fff}
+    .btn-blue{background:var(--blue);color:#fff}
+    .btn-orange{background:var(--orange);color:#fff}
+    .btn-sm{padding:6px 12px;font-size:12px;border-radius:8px}
+    .btn-lg{padding:13px 24px;font-size:15px}
+    .w-full{width:100%}
+
+    /* Login */
+    .login-wrap{display:flex;align-items:center;justify-content:center;min-height:90vh;padding:20px}
+    .login-box{background:var(--card);border:1px solid var(--border);border-radius:20px;
+      width:100%;max-width:360px;text-align:center;padding:40px 30px;position:relative;overflow:hidden}
+    .login-box::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;
+      background:linear-gradient(90deg,var(--orange),var(--accent))}
+
+    /* Fields */
+    .field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;text-align:left}
+    .field-label{font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
+    input,select,textarea{background:var(--surface);border:1px solid var(--border);border-radius:10px;
+      color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;padding:11px 14px;
+      transition:border-color .2s,box-shadow .2s;width:100%;outline:none}
+    input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(240,192,64,.1)}
+    select option{background:#1e1e1e}
+    textarea{resize:vertical;min-height:68px}
+    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+
+    /* Alerts */
+    .alert{border-radius:10px;padding:10px 14px;font-size:13px;line-height:1.5;margin-bottom:12px}
+    .alert-warning{background:rgba(249,115,22,.1);border:1px solid rgba(249,115,22,.3);color:var(--orange)}
+    .alert-success{background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.3);color:var(--green)}
+    .alert-info{background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.3);color:var(--blue)}
+
+    /* Stat cards */
+    .stats-bar{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 24px}
+    .stats-grid{max-width:1040px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:10px}
+    .stat-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 14px;text-align:center}
+    .stat-num{font-family:'Bebas Neue',sans-serif;font-size:30px}
+    .stat-lbl{font-size:9px;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;margin-top:2px}
+
+    /* Container */
+    .container{max-width:1040px;margin:0 auto;padding:0 16px}
+
+    /* Table */
+    .table-wrap{overflow-x:auto;border-radius:12px;border:1px solid var(--border)}
+    table{width:100%;border-collapse:collapse}
+    th{background:var(--surface);color:var(--muted);font-size:10px;font-weight:600;letter-spacing:1.5px;
+      padding:11px 14px;text-align:left;text-transform:uppercase;border-bottom:1px solid var(--border);white-space:nowrap}
+    td{padding:10px 14px;font-size:13px;border-bottom:1px solid var(--border);vertical-align:middle}
+    tr:last-child td{border-bottom:none}
+    tr.data-row:hover td{background:rgba(255,255,255,.025);cursor:pointer}
+
+    /* Badges */
+    .badge{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:600;
+      letter-spacing:.5px;padding:3px 9px;border-radius:20px;text-transform:uppercase;white-space:nowrap}
+    .badge-pending {background:rgba(249,115,22,.15);color:var(--orange);border:1px solid rgba(249,115,22,.3)}
+    .badge-confirmed{background:rgba(59,130,246,.15);color:var(--blue);border:1px solid rgba(59,130,246,.3)}
+    .badge-active  {background:rgba(34,197,94,.15);color:var(--green);border:1px solid rgba(34,197,94,.3)}
+    .badge-completed{background:rgba(136,136,136,.15);color:var(--muted);border:1px solid rgba(136,136,136,.3)}
+    .badge-paid    {background:rgba(34,197,94,.15);color:var(--green);border:1px solid rgba(34,197,94,.3)}
+    .badge-unpaid  {background:rgba(239,68,68,.15);color:var(--red);border:1px solid rgba(239,68,68,.3)}
+
+    /* Modal */
+    .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:200;
+      align-items:flex-start;justify-content:center;padding:16px;overflow-y:auto}
+    .modal-overlay.show{display:flex}
+    .modal{background:var(--card);border:1px solid var(--border);border-radius:20px;
+      width:100%;max-width:800px;margin:auto;animation:fadeUp .3s ease}
+    .modal-header{background:var(--surface);border-bottom:1px solid var(--border);border-radius:20px 20px 0 0;
+      padding:16px 22px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+    .modal-body{padding:22px;max-height:85vh;overflow-y:auto}
+    .modal-close{background:none;border:1px solid var(--border);border-radius:8px;color:var(--muted);
+      cursor:pointer;font-size:15px;padding:4px 10px;transition:all .2s;font-family:'DM Sans',sans-serif}
+    .modal-close:hover{border-color:var(--red);color:var(--red)}
+
+    /* Section head */
+    .section-head{font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:3px;color:var(--accent);
+      display:flex;align-items:center;gap:8px;margin-bottom:10px;margin-top:14px}
+    .section-head:first-child{margin-top:0}
+    .section-head::after{content:'';flex:1;height:1px;background:var(--border)}
+
+    /* Info rows */
+    .info-row{display:flex;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)}
+    .info-row:last-child{border-bottom:none}
+    .info-label{color:var(--muted);font-size:12px;min-width:115px;flex-shrink:0;padding-top:1px}
+    .info-value{font-size:13px;font-weight:500;flex:1;word-break:break-word}
+
+    /* Upload */
+    .upload-area{border:2px dashed var(--border);border-radius:12px;padding:18px;text-align:center;cursor:pointer;transition:all .2s;display:block}
+    .upload-area:hover{border-color:var(--accent);background:rgba(240,192,64,.03)}
+    .upload-area input{display:none}
+
+    /* Photo grid */
+    .photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;margin-bottom:10px}
+    .photo-item{aspect-ratio:4/3;border-radius:8px;overflow:hidden;border:1px solid var(--border);position:relative}
+    .photo-item img{width:100%;height:100%;object-fit:cover;cursor:zoom-in}
+    .photo-del{position:absolute;top:3px;right:3px;background:rgba(239,68,68,.9);border:none;
+      border-radius:50%;color:#fff;cursor:pointer;font-size:11px;padding:1px 5px;line-height:1.5;font-family:'DM Sans',sans-serif}
+
+    /* Toast */
+    .toast{position:fixed;bottom:20px;right:20px;background:var(--card);border:1px solid var(--accent);
+      border-radius:10px;color:var(--text);font-size:13px;font-weight:600;padding:12px 20px;
+      z-index:9999;animation:fadeUp .3s ease;box-shadow:0 4px 24px rgba(0,0,0,.5)}
+
+    /* Filter tab */
+    .tab-btn{background:none;border:1px solid var(--border);border-radius:8px;color:var(--muted);
+      cursor:pointer;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;padding:6px 13px;
+      transition:all .2s;white-space:nowrap}
+    .tab-btn:hover{border-color:var(--muted)}
+    .tab-btn.active{border-color:var(--accent);color:var(--accent);background:rgba(240,192,64,.07)}
+
+    @keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+
+    @media(max-width:640px){
+      .grid-2{grid-template-columns:1fr}
+      .topbar{padding:10px 14px}
+      .modal-body{padding:16px}
+    }
+  </style>
+</head>
+<body>
+
+<!-- ────────────── LOGIN PAGE ────────────── -->
+<div id="loginPage">
+  <div class="topbar">
+    <div class="topbar-brand">Drive Zone</div>
+    <div class="admin-tag">🔐 Admin Panel</div>
+  </div>
+  <div class="login-wrap">
+    <div class="login-box">
+      <div style="font-size:44px;margin-bottom:12px">🔐</div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:3px;color:var(--accent);margin-bottom:3px">Admin Login</div>
+      <p style="color:var(--muted);font-size:12px;margin-bottom:22px;letter-spacing:.5px">Drive Zone Dashboard</p>
+      <div id="loginErr" class="alert alert-warning hidden">Password salah! Coba lagi.</div>
+      <div class="field">
+        <label class="field-label">Password Admin</label>
+        <input id="aPass" type="password" placeholder="Masukkan password" onkeydown="if(event.key==='Enter')doLogin()">
+      </div>
+      <button class="btn btn-primary w-full btn-lg" onclick="doLogin()">MASUK KE DASHBOARD →</button>
+      <div style="margin-top:16px">
+        <a href="booking.html" style="font-size:12px;color:var(--muted);text-decoration:none">← Kembali ke Form Booking</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ────────────── DASHBOARD PAGE ────────────── -->
+<div id="dashPage" class="hidden">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="topbar-brand">Drive Zone</div>
+      <div class="admin-tag">Admin Dashboard</div>
+    </div>
+    <div class="topbar-right">
+      <a href="booking.html" target="_blank" style="text-decoration:none">
+        <button class="btn btn-outline btn-sm">🚗 Form Booking</button>
+      </a>
+      <button class="btn btn-sm" style="background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);color:var(--red)" onclick="doLogout()">Keluar</button>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-bar">
+    <div class="stats-grid" id="statsGrid"></div>
+  </div>
+
+  <!-- Filter & Table -->
+  <div class="container" style="padding-top:20px;padding-bottom:60px">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center">
+      <div id="filterTabs" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+      <div style="flex:1"></div>
+      <button class="btn btn-sm btn-outline" onclick="renderDash()">🔄 Refresh</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID Pesanan</th>
+            <th>Penyewa</th>
+            <th>Kendaraan</th>
+            <th>Tanggal Sewa</th>
+            <th>Total</th>
+            <th>Status</th>
+            <th>Bayar</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="tBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ────────────── MODAL ────────────── -->
+<div class="modal-overlay" id="bModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <div id="mTitle" style="font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:2px;color:var(--accent)"></div>
+        <div id="mSub" style="font-size:12px;color:var(--muted);margin-top:2px"></div>
+      </div>
+      <button class="modal-close" onclick="closeModal()">✕ Tutup</button>
+    </div>
+    <div class="modal-body" id="mBody"></div>
+  </div>
+</div>
+
+<script>
+// ─── CONFIG ───────────────────────────────────
+const ADMIN_PASS   = 'admin123';      // ← Ganti password admin Anda
+const TRACKING_URL = 'tracking.html'; // URL tracking page
+
+// ─── DB ──────────────────────────────────────
+const DB = {
+  all(){ return JSON.parse(localStorage.getItem('dz_bk')||'{}') },
+  save(d){ localStorage.setItem('dz_bk',JSON.stringify(d)) },
+  get(id){ return this.all()[id]||null },
+  set(b){ const a=this.all(); a[b.id]=b; this.save(a) },
+};
+
+// ─── Helpers ─────────────────────────────────
+const fmt  = n => 'Rp ' + Number(n).toLocaleString('id-ID');
+const fmtD = v => { if(!v) return '-'; const d=new Date(v+'T00:00:00');
+  return d.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}); };
+const fmtDT= v => { if(!v) return '-'; const d=new Date(v);
+  return d.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})+
+    ' '+d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}); };
+
+function computeStatus(b) {
+  if(b.status==='completed') return 'completed';
+  const today=new Date().toISOString().split('T')[0];
+  if(b.status==='active')    return today>b.endDate?'completed':'active';
+  if(b.status==='confirmed') return today>=b.startDate?'active':'confirmed';
+  return 'pending';
+}
+
+function statusBadge(s) {
+  const M={
+    pending:  {c:'badge-pending',  i:'⏳',t:'Menunggu'},
+    confirmed:{c:'badge-confirmed',i:'✅',t:'Dikonfirmasi'},
+    active:   {c:'badge-active',   i:'🚗',t:'Berjalan'},
+    completed:{c:'badge-completed',i:'🏁',t:'Selesai'},
+  };
+  const v=M[s]||M.pending;
+  return `<span class="badge ${v.c}">${v.i} ${v.t}</span>`;
+}
+
+function payBadge(s) {
+  return s==='paid'
+    ? '<span class="badge badge-paid">✓ Lunas</span>'
+    : '<span class="badge badge-unpaid">✗ Belum</span>';
+}
+
+function toast(msg) {
+  const t=document.createElement('div');
+  t.className='toast'; t.textContent=msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(),2600);
+}
+
+function trackUrl(id) {
+  return `${window.location.origin}${window.location.pathname.replace('admin.html','')}${TRACKING_URL}?id=${id}`;
+}
+
+// ─── Auth ────────────────────────────────────
+let CUR = null;
+
+function doLogin() {
+  if(document.getElementById('aPass').value===ADMIN_PASS) {
+    sessionStorage.setItem('dz_admin','1');
+    document.getElementById('loginPage').classList.add('hidden');
+    document.getElementById('dashPage').classList.remove('hidden');
+    renderDash();
+  } else {
+    document.getElementById('loginErr').classList.remove('hidden');
+    document.getElementById('aPass').value='';
+    document.getElementById('aPass').focus();
+  }
+}
+
+function doLogout() {
+  sessionStorage.removeItem('dz_admin');
+  document.getElementById('dashPage').classList.add('hidden');
+  document.getElementById('loginPage').classList.remove('hidden');
+  document.getElementById('aPass').value='';
+}
+
+// Check if already logged in
+if(sessionStorage.getItem('dz_admin')) {
+  document.getElementById('loginPage').classList.add('hidden');
+  document.getElementById('dashPage').classList.remove('hidden');
+  setTimeout(renderDash, 50);
+} else {
+  setTimeout(()=>document.getElementById('aPass')?.focus(), 200);
+}
+
+// ─── Dashboard ───────────────────────────────
+let curFilter = 'all';
+
+function renderDash() {
+  const all  = DB.all();
+  const list = Object.values(all).sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+
+  // Auto-update all statuses
+  list.forEach(b=>{
+    const rs=computeStatus(b);
+    if(rs!==b.status){
+      b.status=rs;
+      if(rs==='completed'&&!b.completedAt) b.completedAt=new Date().toISOString();
+      DB.set(b);
+    }
+  });
+
+  // Stats
+  const cnt = {all:list.length};
+  ['pending','confirmed','active','completed'].forEach(s=>cnt[s]=list.filter(b=>b.status===s).length);
+  const unp = list.filter(b=>b.paymentStatus==='unpaid'&&b.status!=='completed').length;
+
+  const STAT_CFG = [
+    {k:'all',      label:'Total',     color:'var(--accent)'},
+    {k:'pending',  label:'Menunggu',  color:'var(--orange)'},
+    {k:'confirmed',label:'Konfirmasi',color:'var(--blue)'},
+    {k:'active',   label:'Berjalan',  color:'var(--green)'},
+    {k:'completed',label:'Selesai',   color:'var(--muted)'},
+    {k:'_unpaid',  label:'Blm Bayar', color:'var(--red)', val:unp},
+  ];
+
+  document.getElementById('statsGrid').innerHTML = STAT_CFG.map(s=>`
+  <div class="stat-card">
+    <div class="stat-num" style="color:${s.color}">${s.val!==undefined?s.val:(cnt[s.k]||0)}</div>
+    <div class="stat-lbl">${s.label}</div>
+  </div>`).join('');
+
+  // Filter tabs
+  const TABS = [
+    {k:'all',label:'Semua'},
+    {k:'pending',label:'⏳ Menunggu'},
+    {k:'confirmed',label:'✅ Konfirmasi'},
+    {k:'active',label:'🚗 Berjalan'},
+    {k:'completed',label:'🏁 Selesai'},
+  ];
+  document.getElementById('filterTabs').innerHTML = TABS.map(t=>`
+  <button class="tab-btn ${curFilter===t.k?'active':''}" onclick="setFilter('${t.k}')">${t.label} (${t.k==='all'?list.length:cnt[t.k]||0})</button>`
+  ).join('');
+
+  // Table
+  const filtered = curFilter==='all' ? list : list.filter(b=>b.status===curFilter);
+  document.getElementById('tBody').innerHTML = filtered.length===0
+    ? `<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:40px">Tidak ada pesanan</td></tr>`
+    : filtered.map(b=>`
+    <tr class="data-row" onclick="openModal('${b.id}')">
+      <td>
+        <div style="font-family:'Bebas Neue',sans-serif;letter-spacing:1px;color:var(--accent);font-size:13px">${b.id}</div>
+        <div style="font-size:10px;color:var(--muted)">${fmtDT(b.createdAt)}</div>
+      </td>
+      <td>
+        <div style="font-weight:600">${b.nama}</div>
+        <div style="font-size:11px;color:var(--muted)">${b.wa}</div>
+      </td>
+      <td>
+        <div>${b.carLabel}</div>
+        <div style="font-size:11px;color:var(--muted)">${b.withDriver?'Dgn Pengemudi':'Lepas Kunci'}</div>
+      </td>
+      <td>
+        <div style="font-size:12px">${b.startDate}</div>
+        <div style="font-size:11px;color:var(--muted)">s/d ${b.endDate} (${b.days} hr)</div>
+      </td>
+      <td style="font-weight:700">${fmt(b.totalPrice)}</td>
+      <td>${statusBadge(b.status)}</td>
+      <td>${payBadge(b.paymentStatus)}</td>
+      <td onclick="event.stopPropagation()">
+        <button class="btn btn-sm btn-outline" onclick="openModal('${b.id}')">Kelola</button>
+      </td>
+    </tr>`).join('');
+}
+
+function setFilter(f) {
+  curFilter=f; renderDash();
+}
+
+// ─── Modal ───────────────────────────────────
+function openModal(id) {
+  CUR=id;
+  const b=DB.get(id); if(!b) return;
+  const rs=computeStatus(b);
+
+  document.getElementById('mTitle').textContent=`Pesanan ${b.id}`;
+  document.getElementById('mSub').textContent=`${b.nama} — ${b.carLabel} — ${b.days} hari`;
+
+  const canConf = rs==='pending';
+  const canAct  = rs==='confirmed';
+  const canDone = rs==='active';
+
+  document.getElementById('mBody').innerHTML=`
+  <!-- Status Panel -->
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:16px">
+    <div style="font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:10px">🎛️ Kontrol Status Pesanan</div>
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+      ${statusBadge(rs)}
+      ${canConf?`<button class="btn btn-blue btn-sm" onclick="chStatus('confirmed')">✅ Konfirmasi Pesanan</button>`:''}
+      ${canAct ?`<button class="btn btn-green btn-sm" onclick="chStatus('active')">🚗 Tandai Sedang Berjalan</button>`:''}
+      ${canDone?`<button class="btn btn-sm" style="background:rgba(136,136,136,.2);border:1px solid var(--border);color:var(--text)" onclick="chStatus('completed')">🏁 Tandai Selesai</button>`:''}
+    </div>
+    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+      <a href="${trackUrl(b.id)}" target="_blank" style="text-decoration:none">
+        <button class="btn btn-outline btn-sm">🔗 Lihat Halaman Tracking</button>
+      </a>
+      <button class="btn btn-sm btn-outline" onclick="copyTrk()">📋 Salin Link Tracking</button>
+    </div>
+  </div>
+
+  <!-- Info Grid -->
+  <div class="grid-2" style="gap:14px;margin-bottom:16px">
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px">
+      <div class="section-head">👤 Data Penyewa</div>
+      <div class="info-row"><span class="info-label">Nama</span><span class="info-value">${b.nama}</span></div>
+      <div class="info-row"><span class="info-label">WhatsApp</span><span class="info-value">
+        <a href="https://wa.me/${b.wa.replace(/^0/,'62')}" target="_blank" style="color:var(--green);font-weight:600">${b.wa}</a>
+      </span></div>
+      <div class="info-row"><span class="info-label">Email</span><span class="info-value">${b.email}</span></div>
+      <div class="info-row"><span class="info-label">KTP/SIM</span><span class="info-value">${b.ktp}</span></div>
+    </div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px">
+      <div class="section-head">🚙 Detail Sewa</div>
+      <div class="info-row"><span class="info-label">Kendaraan</span><span class="info-value">${b.carLabel}</span></div>
+      <div class="info-row"><span class="info-label">Pengemudi</span><span class="info-value">${b.withDriver?'Dengan Pengemudi':'Lepas Kunci'}</span></div>
+      <div class="info-row"><span class="info-label">Mulai</span><span class="info-value">${fmtD(b.startDate)} ${b.waktu}</span></div>
+      <div class="info-row"><span class="info-label">Selesai</span><span class="info-value">${fmtD(b.endDate)}</span></div>
+      <div class="info-row"><span class="info-label">Durasi</span><span class="info-value">${b.days} hari</span></div>
+      <div class="info-row"><span class="info-label">Total</span><span class="info-value" style="font-weight:700;color:var(--accent)">${fmt(b.totalPrice)}</span></div>
+    </div>
+  </div>
+
+  <!-- Driver & Kendaraan -->
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:14px">
+    <div class="section-head">🧑‍✈️ Data Driver & No. Kendaraan</div>
+    <div class="grid-2">
+      <div class="field">
+        <label class="field-label">Nama Pengemudi</label>
+        <input id="aDrv" type="text" value="${b.driverName}" placeholder="Nama lengkap pengemudi">
+      </div>
+      <div class="field">
+        <label class="field-label">No. HP Pengemudi</label>
+        <input id="aDrvP" type="tel" value="${b.driverPhone}" placeholder="08xxxxxxxxxx">
+      </div>
+      <div class="field" style="grid-column:1/-1">
+        <label class="field-label">No. Polisi Kendaraan</label>
+        <input id="aPlat" type="text" value="${b.vehiclePlate}" placeholder="B 1234 ABC"
+          style="text-transform:uppercase;font-weight:700;letter-spacing:3px;font-size:16px">
+      </div>
+    </div>
+    <button class="btn btn-primary btn-sm" onclick="saveDrv()">💾 Simpan Info Driver & Kendaraan</button>
+  </div>
+
+  <!-- Pembayaran -->
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:14px">
+    <div class="section-head">💰 Pembayaran</div>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+      ${payBadge(b.paymentStatus)}
+      ${b.paymentStatus==='unpaid'
+        ?`<button class="btn btn-green btn-sm" onclick="markPaid()">✓ Tandai LUNAS</button>`
+        :`<button class="btn btn-red btn-sm" onclick="markUnpaid()">✗ Batalkan Lunas</button>`}
+      <span style="font-size:13px;font-weight:700;color:var(--accent);margin-left:auto">${fmt(b.totalPrice)}</span>
+    </div>
+    <div class="field" style="margin-bottom:8px">
+      <label class="field-label">Metode Pembayaran</label>
+      <select id="aPay">
+        ${['','Transfer Bank','QRIS','Tunai','OVO','GoPay','Dana'].map(m=>
+          `<option ${b.paymentMethod===m?'selected':''}>${m||'-- Pilih Metode --'}</option>`).join('')}
+      </select>
+    </div>
+    <button class="btn btn-primary btn-sm" onclick="savePay()">💾 Simpan Metode</button>
+  </div>
+
+  <!-- Invoice -->
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:14px">
+    <div class="section-head">🧾 Upload Invoice</div>
+    ${b.invoiceUrl?`
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap">
+      <span style="color:var(--green);font-size:13px">✅ Invoice sudah diupload</span>
+      <a href="${b.invoiceUrl}" download="Invoice-${b.id}" class="btn btn-sm btn-outline">⬇️ Download</a>
+      <button class="btn btn-sm btn-red" onclick="delInv()">🗑️ Hapus</button>
+    </div>`:''}
+    <label class="upload-area" for="invFile">
+      <input type="file" id="invFile" accept=".pdf,.jpg,.jpeg,.png" onchange="upInv(this)">
+      <div style="font-size:30px;margin-bottom:6px">📄</div>
+      <div style="font-size:12px;color:var(--muted)">Klik untuk upload Invoice</div>
+      <div style="font-size:11px;color:var(--border);margin-top:3px">PDF / JPG / PNG</div>
+    </label>
+  </div>
+
+  <!-- Foto Kendaraan -->
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:14px">
+    <div class="section-head">📸 Foto Kendaraan ${b.carPhotos?.length?`<span style="font-size:12px;color:var(--accent)">(${b.carPhotos.length} foto)</span>`:''}</div>
+    ${b.carPhotos?.length?`
+    <div class="photo-grid">
+      ${b.carPhotos.map((u,i)=>`
+      <div class="photo-item">
+        <img src="${u}" onclick="window.open(this.src,'_blank')">
+        <button class="photo-del" onclick="delPhoto(${i})">✕</button>
+      </div>`).join('')}
+    </div>`:''}
+    <label class="upload-area" for="phoFile">
+      <input type="file" id="phoFile" accept="image/*" multiple onchange="upPhotos(this)">
+      <div style="font-size:30px;margin-bottom:6px">📸</div>
+      <div style="font-size:12px;color:var(--muted)">Upload foto kendaraan (bisa banyak sekaligus)</div>
+    </label>
+  </div>
+
+  <!-- Catatan -->
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:4px">
+    <div style="font-size:10px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:6px">Catatan Penyewa</div>
+    <div style="font-size:13px;line-height:1.6">${b.catatan}</div>
+  </div>`;
+
+  document.getElementById('bModal').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('bModal').classList.remove('show');
+  CUR=null;
+}
+
+function reloadModal() {
+  const id=CUR;
+  closeModal();
+  renderDash();
+  CUR=id;
+  setTimeout(()=>openModal(id),80);
+}
+
+function chStatus(ns) {
+  const b=DB.get(CUR); if(!b) return;
+  b.status=ns;
+  if(ns==='confirmed') b.confirmedAt=new Date().toISOString();
+  if(ns==='completed') b.completedAt=new Date().toISOString();
+  DB.set(b); reloadModal(); toast(`Status diubah ke: ${ns} ✅`);
+}
+
+function saveDrv() {
+  const b=DB.get(CUR); if(!b) return;
+  b.driverName  = document.getElementById('aDrv').value;
+  b.driverPhone = document.getElementById('aDrvP').value;
+  b.vehiclePlate= document.getElementById('aPlat').value.toUpperCase();
+  DB.set(b); toast('Info driver & kendaraan disimpan ✅');
+}
+
+function markPaid() {
+  const b=DB.get(CUR); if(!b) return;
+  b.paymentStatus='paid';
+  b.paymentMethod=document.getElementById('aPay').value;
+  DB.set(b); reloadModal(); toast('Pembayaran ditandai LUNAS ✅');
+}
+
+function markUnpaid() {
+  const b=DB.get(CUR); if(!b) return;
+  b.paymentStatus='unpaid';
+  DB.set(b); reloadModal();
+}
+
+function savePay() {
+  const b=DB.get(CUR); if(!b) return;
+  b.paymentMethod=document.getElementById('aPay').value;
+  DB.set(b); toast('Metode pembayaran disimpan ✅');
+}
+
+function upInv(inp) {
+  const f=inp.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=e=>{ const b=DB.get(CUR); b.invoiceUrl=e.target.result; DB.set(b); reloadModal(); toast('Invoice berhasil diupload ✅'); };
+  r.readAsDataURL(f);
+}
+
+function delInv() {
+  if(!confirm('Hapus invoice ini?')) return;
+  const b=DB.get(CUR); b.invoiceUrl=''; DB.set(b); reloadModal();
+}
+
+function upPhotos(inp) {
+  const files=Array.from(inp.files); if(!files.length) return;
+  const b=DB.get(CUR); let done=0;
+  files.forEach(f=>{
+    const r=new FileReader();
+    r.onload=e=>{
+      b.carPhotos.push(e.target.result); done++;
+      if(done===files.length){ DB.set(b); reloadModal(); toast(`${done} foto berhasil diupload ✅`); }
+    };
+    r.readAsDataURL(f);
+  });
+}
+
+function delPhoto(i) {
+  if(!confirm('Hapus foto ini?')) return;
+  const b=DB.get(CUR); b.carPhotos.splice(i,1); DB.set(b); reloadModal();
+}
+
+function copyTrk() {
+  if(!CUR) return;
+  navigator.clipboard.writeText(trackUrl(CUR))
+    .then(()=>toast('Link tracking disalin ✅'));
+}
+
+// Close modal on backdrop click
+document.getElementById('bModal').addEventListener('click', e=>{
+  if(e.target===document.getElementById('bModal')) closeModal();
+});
+</script>
+</body>
+</html>
